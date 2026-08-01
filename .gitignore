@@ -1,0 +1,13 @@
+node_modules
+.next
+*.db
+*.db-journal
+.env
+prisma/_excel_export.json
+
+# iCloud-safe build dir (see next.config.mjs)
+.next.nosync
+
+# divers
+.DS_Store
+*.tsbuildinfo

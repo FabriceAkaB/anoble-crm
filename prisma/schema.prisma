@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Photographer {
+  id        String   @id @default(cuid())
+  name      String
+  insta     String?
+  phone     String?
+  email     String?
+  notes     String?
+  active    Boolean  @default(true)
+  matches   Match[]
+  createdAt DateTime @default(now())
+}
+
+model PhotoSorter {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  notes       String?
+  active      Boolean  @default(true)
+  portalToken String   @unique @default(cuid())
+  matches     Match[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Match {
+  id             String   @id @default(cuid())
+  name           String
+  team           String?
+  opponent       String?
+  competition    String?
+  location       String?
+  date           DateTime?
+  status         String   @default("Scheduled") // see MATCH_STATUSES
+  totalPhotos    Int?
+  storageLink    String?
+  catalogLink    String?
+  driveLink      String?
+  rosterLink     String?  // Spordle roster URL — équipe 1
+  rosterLink2    String?  // Spordle roster URL — équipe 2
+  contactSheet   String?  // data URL of the imported culling grid (faces), copyable
+  nameList       String?  // JSON: 2 listes de noms par équipe (found/insta/joueur lié) — ne crée PAS de joueurs auto
+  notes          String?
+  // culling fields
+  cullDeadline   DateTime?
+  clusteringDone Boolean  @default(false)
+  firstCullDone  Boolean  @default(false)
+  finalPackDone  Boolean  @default(false)
+  reviewNeeded   Boolean  @default(false)
+  countRevenue   Boolean  @default(true) // compté dans les revenus du dashboard
+
+  photographerId String?
+  photographer   Photographer? @relation(fields: [photographerId], references: [id], onDelete: SetNull)
+
+  photoSorterId        String?
+  photoSorter          PhotoSorter? @relation(fields: [photoSorterId], references: [id], onDelete: SetNull)
+  photoSortingStatus   String   @default("Photos reçues")
+  photoSortingPayment  String   @default("Paiement à envoyer")
+  photoSortingAmount   Float?
+  photoSortingNote     String?
+  photoSortingUpdatedAt DateTime?
+
+  players  Player[]
+  orders   Order[]
+  tasks    Task[]
+  posts    ContentPost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([date])
+  @@index([photoSorterId])
+}
+
+model Player {
+  id         String   @id @default(cuid())
+  name       String
+  team       String?
+  jersey     String?
+  nbPhotos   Int?
+  insta      String?
+  igStatus   String   @default("Unknown") // Unknown | NotFound | Found
+  parentName String?
+  parentPhone String?
+  parentEmail String?
+  status     String   @default("Lead") // see PLAYER_STATUSES
+  isInfluencer Boolean @default(false)
+  isProspect Boolean  @default(false) // IG suspect not yet identified (not counted in match stats)
+  photo      String?  // data URL of cropped face (profile picture)
+  dmLink     String?  // lien direct vers la conversation Instagram (DM)
+  previewLink String?
+  lastContact DateTime?
+  nextFollowUp DateTime? // date à laquelle relancer (« réécris-moi le X »)
+  notes      String?
+
+  matchId String
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  orders  Order[]
+  tasks   Task[]
+  contentPosts ContentPost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([matchId])
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  package       String?  // Standard / Gardien / Famille / Influenceur ...
+  price         Float    @default(0)
+  discount      Float    @default(0)
+  upsells       Float    @default(0)
+  upsellNotes   String?
+  express       Boolean  @default(false)
+  paid          Boolean  @default(false)
+  paidAt        DateTime?
+  paymentMethod String?  // e-transfer / paypal / cash
+  status        String   @default("Not Paid") // see ORDER_STATUSES
+  deliveryStatus String  @default("Pending")  // Pending | InProgress | Delivered
+  deliveredAt   DateTime? // horodatage de la livraison (posé quand deliveryStatus passe à Delivered)
+  packReady     Boolean  @default(false) // pack préparé/prêt (peut l'être d'avance, avant l'envoi)
+  isUpsell      Boolean  @default(false) // commande = upsell (argent ajouté après le pack, à sa propre date)
+  priority      Boolean  @default(false) // pack prioritaire (à faire avant les autres)
+  finalLink     String?
+  deadline      DateTime?
+  repostCollected Boolean @default(false)
+  testimonial   String?
+  notes         String?
+
+  playerId String
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  matchId  String
+  match    Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([paid])
+}
+
+model Task {
+  id        String   @id @default(cuid())
+  title     String
+  type      String   @default("followup") // followup | ig | deliver | post | culling | upsell | other
+  done      Boolean  @default(false)
+  dueDate   DateTime?
+  priority  String   @default("medium") // low | medium | high
+
+  matchId  String?
+  match    Match?  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  playerId String?
+  player   Player? @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model ContentPost {
+  id        String   @id @default(cuid())
+  title     String
+  type      String   @default("story") // teaser | story | reel | post | testimonial | reminder | custom...
+  date      DateTime?
+  status    String   @default("Planned") // Planned | Ready | Posted
+  caption   String?
+  notes     String?  // lien musique, où est le dossier, etc.
+
+  matchId String?
+  match   Match? @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  playerId String?
+  player   Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// Suivi quotidien de la prospection (via l'extension Instagram ou le CRM)
+// Toujours rattaché à une identité : insta OU email (jamais anonyme).
+model ActivityLog {
+  id        String   @id @default(cuid())
+  type      String   // "outreach" | "followup"
+  insta     String?  // handle Instagram ciblé
+  email     String?  // ou email ciblé
+  playerId  String?  // joueur lié (pas une relation FK — on garde le log même si le joueur est supprimé)
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([createdAt])
+}
+
+// Personnes qui M'ONT contacté pour leurs photos (leads entrants)
+model InboundLead {
+  id        String   @id @default(cuid())
+  insta     String?  // insta OU email requis (au moins un)
+  email     String?
+  source    String?  // d'où il vient (ex: story d'un coéquipier, bouche à oreille, autre match...)
+  note      String?
+  converted Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Raccourcis de messages (canned replies) — gérés dans le CRM, utilisés par l'extension Instagram.
+// Variables supportées dans body : {prenom} {nom} {nom_complet} {numero} {nb_photos} {prix} {prix_barre}
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  title     String
+  category  String   @default("autre") // accroche | offre | paiement | livraison | relance | objection | english | autre
+  body      String
+  sortOrder Int      @default(0)
+  usedCount Int      @default(0) // incrémenté quand utilisé depuis l'extension
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+// Revenu qui ne vient PAS d'un match (bonus gouvernement, mini-contrat, gros paiement unique...)
+model Income {
+  id        String   @id @default(cuid())
+  amount    Float
+  date      DateTime // date de réception
+  type      String   @default("Autre") // Gouvernement | Contrat | Autre
+  source    String?  // libellé / note
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// Une ligne = une vidéo postée (compteur manuel de la page Contenu)
+model VideoPost {
+  id        String   @id @default(cuid())
+  type      String   // Reel | Story | Post... (type libre → types créables)
+  day       String   // "YYYY-MM-DD" local, pour la comparaison jour-par-jour
+  createdAt DateTime @default(now())
+
+  @@index([day])
+}
+
+// Faits manuels du jour (qui a filmé) — 1 ligne par jour
+model DailyLog {
+  id                   String   @id @default(cuid())
+  day                  String   @unique // "YYYY-MM-DD" local
+  filmedByMe           Boolean  @default(false)
+  filmedByPhotographer Boolean  @default(false)
+  note                 String?
+  updatedAt            DateTime @updatedAt
+  createdAt            DateTime @default(now())
+}

@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e3ff;
+  --color-brand-200: #c7ccff;
+  --color-brand-300: #a5a8ff;
+  --color-brand-400: #8784fc;
+  --color-brand-500: #6c63f4;
+  --color-brand-600: #5b4fe0;
+  --color-brand-700: #4a3fc0;
+  --color-brand-800: #3d359b;
+  --color-brand-900: #34307b;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --line: #eaecf2;
+}
+
+html, body {
+  background: var(--bg);
+  color: #1a1d24;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  border-color: var(--line);
+}
+
+/* Slim, quiet scrollbars (Linear-style) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #d6d9e2; border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #b9bdcb; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.soft-shadow { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); }
+.pop-shadow { box-shadow: 0 10px 30px -10px rgba(16,24,40,.25); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fadeUp .25s ease both; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

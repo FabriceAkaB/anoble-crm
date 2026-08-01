@@ -1,0 +1,14 @@
+{
+  "name": "Anoble CRM",
+  "short_name": "Anoble",
+  "description": "CRM opérationnel — photographie sportive Anoble",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8fb",
+  "theme_color": "#6c63f4",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
