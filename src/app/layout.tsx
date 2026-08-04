@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { getSidebarStats } from "@/lib/queries";
+import { isBareLayout } from "@/lib/auth";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -23,12 +24,12 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const pathname = (await headers()).get("x-anoble-pathname") ?? "";
-  const isSorterPortal = pathname.startsWith("/trieur/");
-  const stats = isSorterPortal ? null : await getSidebarStats();
+  const bare = isBareLayout(pathname);
+  const stats = bare ? null : await getSidebarStats();
   return (
     <html lang="fr" className={inter.variable}>
       <body className="font-sans antialiased">
-        {isSorterPortal ? (
+        {bare ? (
           children
         ) : (
           <div className="flex min-h-screen w-full flex-col md:h-screen md:flex-row md:overflow-hidden">
