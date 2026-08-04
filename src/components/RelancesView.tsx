@@ -21,7 +21,6 @@ const SECTIONS = [
   { key: "ig", title: "Instagram à trouver", icon: AtSign, tint: "bg-pink-50 text-pink-600" },
   { key: "previews", title: "Previews à envoyer", icon: Send, tint: "bg-violet-50 text-violet-600" },
   { key: "deliveries", title: "Payés à livrer", icon: Truck, tint: "bg-teal-50 text-teal-600" },
-  { key: "reposts", title: "Demander un témoignage", icon: Heart, tint: "bg-rose-50 text-rose-600" },
 ] as const;
 
 function dayDiff(iso: string) {
@@ -167,7 +166,6 @@ function Row({ r }: { r: RelRow }) {
     if (!na) return;
     if (na.kind === "collect") start(() => convertPlayer(r.playerId) as never);
     else if (na.kind === "deliver" && r.order) start(() => updateOrder(r.order!.id, { deliveryStatus: "Delivered", status: "Delivered" }) as never);
-    else if (na.kind === "repost" && r.order) start(() => updateOrder(r.order!.id, { repostCollected: true }) as never);
     else if (na.kind === "preview") start(() => setPlayerStatus(r.playerId, "Preview Sent") as never);
     else if (na.kind === "followup") start(() => setPlayerStatus(r.playerId, "Interested") as never);
   }

@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/ui";
-import { GoalPlanner } from "@/components/GoalPlanner";
+import { GoalPlannerBeta } from "@/components/GoalPlannerBeta";
 import { getSidebarStats, orderNet, startOfMonth } from "@/lib/queries";
 import { prisma } from "@/lib/db";
 
@@ -13,7 +13,6 @@ export default async function ObjectifPage() {
   const firstWeekday = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7; // Lun=0
   const monthLabel = now.toLocaleDateString("fr-CA", { month: "long", year: "numeric" });
 
-  // Revenu réel par jour du mois (commandes payées, matchs comptés)
   const monthStart = startOfMonth(now);
   const paid = await prisma.order.findMany({
     where: { paid: true, paidAt: { gte: monthStart }, match: { countRevenue: true } },
@@ -26,9 +25,9 @@ export default async function ObjectifPage() {
 
   return (
     <div>
-      <PageHeader title="Objectif" subtitle="Fixe ton objectif du mois et vois combien encaisser par jour pour l'atteindre" />
+      <PageHeader title="Objectif" subtitle="Ton objectif du jour et du mois — et la projection selon tes matchs à venir" />
       <div className="p-6">
-        <GoalPlanner
+        <GoalPlannerBeta
           initialGoal={monthlyGoal}
           initialDailyGoal={dailyGoal}
           todayRevenue={todayRevenue}

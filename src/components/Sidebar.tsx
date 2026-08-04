@@ -5,27 +5,46 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   LayoutDashboard, Trophy, Users, ShoppingBag, ListTodo,
-  Image as ImageIcon, BarChart3, Menu, X, MessageCircle, LifeBuoy, Settings, Sparkles, Send, Target, Zap, PackageCheck, FlaskConical, Scissors,
+  BarChart3, Menu, X, MessageCircle, LifeBuoy, Settings, Target, Zap, PackageCheck, Scissors, Camera,
 } from "lucide-react";
 import { fmtMoney } from "@/lib/pricing";
 
-const NAV = [
-  { href: "/", label: "Vue d'ensemble", icon: LayoutDashboard },
-  { href: "/matches", label: "Matchs", icon: Trophy },
-  { href: "/players", label: "Joueurs", icon: Users },
-  { href: "/orders", label: "Commandes", icon: ShoppingBag },
-  { href: "/livraisons", label: "Livraisons", icon: PackageCheck },
-  { href: "/trieurs", label: "Trieurs photo", icon: Scissors },
-  { href: "/todo", label: "To-do", icon: ListTodo },
-  { href: "/calendar", label: "Contenu", icon: ImageIcon },
-  { href: "/poster", label: "Affiches", icon: Sparkles },
-  { href: "/relances", label: "Relances", icon: MessageCircle, badgeKey: "relances" as const },
-  { href: "/messages", label: "Messages", icon: Zap },
-  { href: "/prospection", label: "Prospection", icon: Send },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/objectif", label: "Objectif", icon: Target },
-  { href: "/objectif-beta", label: "Objectif β", icon: FlaskConical },
-  { href: "/settings", label: "Paramètres", icon: Settings },
+// Navigation groupée : moins d'entrées, regroupées par moment de la journée.
+const GROUPS: { title: string | null; items: { href: string; label: string; icon: React.ElementType; badgeKey?: "relances" }[] }[] = [
+  {
+    title: null,
+    items: [{ href: "/", label: "Vue d'ensemble", icon: LayoutDashboard }],
+  },
+  {
+    title: "Vendre",
+    items: [
+      { href: "/matches", label: "Matchs", icon: Trophy },
+      { href: "/players", label: "Joueurs", icon: Users },
+      { href: "/orders", label: "Commandes", icon: ShoppingBag },
+      { href: "/relances", label: "Relances", icon: MessageCircle, badgeKey: "relances" },
+      { href: "/messages", label: "Messages", icon: Zap },
+    ],
+  },
+  {
+    title: "Produire",
+    items: [
+      { href: "/livraisons", label: "Livraisons", icon: PackageCheck },
+      { href: "/trieurs", label: "Trieurs", icon: Scissors },
+      { href: "/photographes", label: "Photographes", icon: Camera },
+    ],
+  },
+  {
+    title: "Piloter",
+    items: [
+      { href: "/objectif", label: "Objectif", icon: Target },
+      { href: "/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/todo", label: "To-do", icon: ListTodo },
+    ],
+  },
+  {
+    title: null,
+    items: [{ href: "/settings", label: "Paramètres", icon: Settings }],
+  },
 ];
 
 export function Sidebar({ relancesCount = 0, monthRevenue = 0, goal = 12000, todayRevenue = 0, dailyGoal = 400 }: { relancesCount?: number; monthRevenue?: number; goal?: number; todayRevenue?: number; dailyGoal?: number }) {
@@ -34,26 +53,33 @@ export function Sidebar({ relancesCount = 0, monthRevenue = 0, goal = 12000, tod
   const [open, setOpen] = useState(false);
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-0.5 px-3">
-      {NAV.map(({ href, label, icon: Icon, badgeKey }) => {
-        const active = href === "/" ? path === "/" : path.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={() => setOpen(false)}
-            className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition ${
-              active ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-100/70 hover:text-slate-800"
-            }`}
-          >
-            <Icon size={18} className={active ? "text-brand-600" : "text-slate-400 group-hover:text-slate-600"} />
-            <span className="flex-1">{label}</span>
-            {badgeKey === "relances" && relancesCount > 0 && (
-              <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{relancesCount}</span>
-            )}
-          </Link>
-        );
-      })}
+    <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5">
+      {GROUPS.map((group, gi) => (
+        <div key={gi} className={group.title ? "mt-2.5" : ""}>
+          {group.title && (
+            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400/80">{group.title}</p>
+          )}
+          {group.items.map(({ href, label, icon: Icon, badgeKey }) => {
+            const active = href === "/" ? path === "/" : path.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                className={`group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition ${
+                  active ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-100/70 hover:text-slate-800"
+                }`}
+              >
+                <Icon size={15} className={active ? "text-brand-600" : "text-slate-400 group-hover:text-slate-600"} />
+                <span className="flex-1">{label}</span>
+                {badgeKey === "relances" && relancesCount > 0 && (
+                  <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{relancesCount}</span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 
@@ -82,8 +108,8 @@ export function Sidebar({ relancesCount = 0, monthRevenue = 0, goal = 12000, tod
           <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-indigo-500" style={{ width: `${Math.min(100, (monthRevenue / GOAL) * 100)}%` }} />
         </div>
       </Link>
-      <button className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-400 hover:bg-slate-100/70 hover:text-slate-700">
-        <LifeBuoy size={17} /> Besoin d'aide ?
+      <button className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-slate-400 hover:bg-slate-100/70 hover:text-slate-700">
+        <LifeBuoy size={15} /> Besoin d'aide ?
       </button>
     </div>
   );
@@ -97,7 +123,7 @@ export function Sidebar({ relancesCount = 0, monthRevenue = 0, goal = 12000, tod
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-[236px] shrink-0 flex-col gap-5 border-r border-[var(--line)] bg-[#fbfbfd] py-5 md:flex">
+      <aside className="hidden w-[196px] shrink-0 flex-col gap-3 border-r border-[var(--line)] bg-[#fbfbfd] py-4 md:flex">
         <div className="px-5"><Brand /></div>
         {nav}
         {bottom}

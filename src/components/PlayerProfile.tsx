@@ -10,8 +10,17 @@ import {
   updatePlayer, updateOrder, setOrderPaid, convertPlayer, deletePlayer, setPlayerInsta,
   createPost, setPostStatus, deletePost,
 } from "@/lib/actions";
-import { POST_TYPES, TONE_PILL } from "@/lib/constants";
-import { toneForType, typeLabel } from "./ContentTodo";
+import { POST_TYPES, TONE_PILL, type Tone } from "@/lib/constants";
+
+// (anciennement dans ContentTodo, supprimé avec la page Contenu)
+function toneForType(type: string): Tone {
+  const t = type.toLowerCase();
+  const m = POST_TYPES.find((s) => s.value === type || s.label.toLowerCase() === t);
+  return m ? m.tone : "gray";
+}
+function typeLabel(type: string): string {
+  return POST_TYPES.find((s) => s.value === type)?.label ?? type;
+}
 import {
   ArrowLeft, AtSign, Mail, Pencil, ClipboardPaste, Star, Trophy, DollarSign, Truck, Check,
   Heart, MessageSquare, Trash2, Camera, ExternalLink, StickyNote, Film, Plus,
@@ -164,7 +173,6 @@ export function PlayerProfile({ player, posts }: { player: ProfilePlayer; posts:
                 {!order?.paid && <Btn onClick={() => start(() => convertPlayer(player.id) as never)} disabled={pending}><DollarSign size={15} /> Encaisser {fmtMoney(player.suggested)}</Btn>}
                 {order && !order.paid && <Btn ghost onClick={() => start(() => setOrderPaid(order.id, true) as never)}><Check size={15} /> Marquer payé</Btn>}
                 {order?.paid && order.deliveryStatus !== "Delivered" && <Btn onClick={() => start(() => updateOrder(order.id, { deliveryStatus: "Delivered", status: "Delivered" }) as never)} disabled={pending}><Truck size={15} /> Marquer livré</Btn>}
-                {order?.paid && order.deliveryStatus === "Delivered" && !order.repostCollected && <Btn ghost onClick={() => start(() => updateOrder(order.id, { repostCollected: true }) as never)}><Heart size={15} /> Repost obtenu</Btn>}
                 {(player.dmLink || player.insta) && <a href={player.dmLink || `https://instagram.com/${player.insta}`} target="_blank"><Btn ghost full><MessageSquare size={15} /> Message IG</Btn></a>}
               </div>
             </div>

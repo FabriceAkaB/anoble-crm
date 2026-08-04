@@ -72,6 +72,9 @@ export const TASK_TYPES: StatusDef[] = [
   { value: "other", label: "Autre", tone: "gray" },
 ];
 
+export const PHOTOGRAPHER_STATUSES = ["Invité", "Accepté", "Refusé", "Terminé"] as const;
+export type PhotographerStatus = (typeof PHOTOGRAPHER_STATUSES)[number];
+
 export const PHOTO_SORTING_STATUSES = ["Photos reçues", "En cours", "Terminé"] as const;
 export type PhotoSortingStatus = (typeof PHOTO_SORTING_STATUSES)[number];
 

@@ -99,7 +99,6 @@ export function MatchPlayers({ matchId, players, matchName, matchCollected }: { 
     if (!na) return;
     if (na.kind === "collect") encaisser(p);
     else if (na.kind === "deliver" && order) start(() => updateOrder(order.id, { deliveryStatus: "Delivered", status: "Delivered" }) as never);
-    else if (na.kind === "repost" && order) start(() => updateOrder(order.id, { repostCollected: true }) as never);
     else setActive(p.id);
   }
 
@@ -531,7 +530,6 @@ function PlayerDrawer({ player, matchName, onClose, onCollect, onPaste }: { play
                   {order?.paid && order.deliveryStatus !== "Delivered" && <Btn variant="ghost" onClick={() => start(() => updateOrder(order.id, { packReady: !order.packReady }) as never)} disabled={pending} className={order.packReady ? "text-amber-600" : ""}>{order.packReady ? <PackageCheck size={15} /> : <Package size={15} />} {order.packReady ? "Pack prêt ✓" : "Pack prêt"}</Btn>}
                   {order?.paid && order.deliveryStatus !== "Delivered" && <Btn onClick={() => start(() => updateOrder(order.id, { deliveryStatus: "Delivered", status: "Delivered" }) as never)} disabled={pending}><Truck size={15} /> Marquer livré</Btn>}
                   {order?.paid && order.deliveryStatus === "Delivered" && <Btn variant="ghost" onClick={() => start(() => updateOrder(order.id, { deliveryStatus: "Pending", status: "Paid" }) as never)} disabled={pending}><Undo2 size={15} /> Annuler livraison</Btn>}
-                  {order?.paid && order.deliveryStatus === "Delivered" && !order.repostCollected && <Btn variant="ghost" onClick={() => start(() => updateOrder(order.id, { repostCollected: true }) as never)}><Heart size={15} /> Repost obtenu</Btn>}
                   {(player.dmLink || player.insta) && <a href={player.dmLink || `https://instagram.com/${player.insta}`} target="_blank"><Btn variant="ghost" className="w-full"><MessageSquare size={15} /> Message IG</Btn></a>}
                 </div>
               </>

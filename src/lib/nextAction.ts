@@ -21,10 +21,9 @@ export function nextAction(
 ): NextAction {
   if (p.status === "Lost") return null;
 
-  // Has a paid order → delivery / testimonial flow
+  // Commande payée → il ne reste que la livraison
   if (order?.paid) {
     if (order.deliveryStatus !== "Delivered") return { label: "Livrer", tone: "teal", kind: "deliver" };
-    if (!order.repostCollected) return { label: "Demander témoignage", tone: "violet", kind: "repost" };
     return null;
   }
 

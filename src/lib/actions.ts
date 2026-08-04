@@ -684,3 +684,80 @@ export async function deleteMessageTemplate(id: string) {
   await prisma.messageTemplate.delete({ where: { id } }).catch(() => {});
   rev();
 }
+
+// ---------------- Photographes : portail + assignations ----------------
+
+/** Le photographe accepte ou refuse un match depuis son portail (lien secret). */
+export async function respondToMatchInvite(token: string, matchId: string, accept: boolean) {
+  const cleanToken = (token || "").trim();
+  if (!cleanToken || !matchId) throw new Error("Accès invalide");
+
+  // le match doit bien appartenir au photographe qui détient ce token
+  const match = await prisma.match.findFirst({
+    where: { id: matchId, photographer: { portalToken: cleanToken, active: true } },
+    select: { id: true },
+  });
+  if (!match) throw new Error("Match non autorisé");
+
+  await prisma.match.update({
+    where: { id: match.id },
+    data: {
+      photographerStatus: accept ? "Accepté" : "Refusé",
+      photographerRespondedAt: new Date(),
+    },
+  });
+  rev();
+}
+
+export async function createPhotographer(input: { name: string; email?: string | null; phone?: string | null; insta?: string | null; ratePerMatch?: number }) {
+  const name = (input.name || "").trim();
+  if (!name) return;
+  await prisma.photographer.create({
+    data: {
+      name,
+      email: (input.email || "").trim() || null,
+      phone: (input.phone || "").trim() || null,
+      insta: (input.insta || "").trim().replace(/^@/, "") || null,
+      ratePerMatch: Number.isFinite(input.ratePerMatch) && (input.ratePerMatch as number) > 0 ? (input.ratePerMatch as number) : 100,
+    },
+  });
+  rev();
+}
+
+export async function updatePhotographer(id: string, data: Partial<Record<string, unknown>>) {
+  await prisma.photographer.update({ where: { id }, data }).catch(() => {});
+  rev();
+}
+
+export async function deletePhotographer(id: string) {
+  await prisma.photographer.delete({ where: { id } }).catch(() => {});
+  rev();
+}
+
+/** Assigner un match à un photographe (= lui envoyer une demande). */
+export async function invitePhotographerToMatch(matchId: string, photographerId: string | null, fee?: number | null) {
+  if (!photographerId) {
+    await prisma.match.update({
+      where: { id: matchId },
+      data: { photographerId: null, photographerStatus: "Invité", photographerRespondedAt: null },
+    }).catch(() => {});
+  } else {
+    const ph = await prisma.photographer.findUnique({ where: { id: photographerId }, select: { ratePerMatch: true } });
+    await prisma.match.update({
+      where: { id: matchId },
+      data: {
+        photographerId,
+        photographerStatus: "Invité",
+        photographerRespondedAt: null,
+        photographerFee: fee ?? ph?.ratePerMatch ?? 100,
+      },
+    }).catch(() => {});
+  }
+  rev();
+}
+
+/** Marquer le cachet d'un match comme payé (ou non). */
+export async function setPhotographerPaid(matchId: string, paid: boolean) {
+  await prisma.match.update({ where: { id: matchId }, data: { photographerPaid: paid } }).catch(() => {});
+  rev();
+}

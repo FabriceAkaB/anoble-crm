@@ -8,6 +8,8 @@ import { RevenueKpi } from "@/components/RevenueKpi";
 import { NewMatchButton } from "@/components/NewMatchButton";
 import { DailySnapshot } from "@/components/DailySnapshot";
 import { UploadSessions } from "@/components/UploadSessions";
+import { VideoCounter } from "@/components/VideoCounter";
+import { localDay } from "@/lib/queries";
 import {
   DollarSign, ShoppingCart, TrendingUp, Truck, Activity, ArrowRight, ArrowUpRight,
   CalendarDays, MessageCircle, AtSign, Send, Package, Scissors, Image as ImageIcon,
@@ -17,10 +19,15 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [d, photographers] = await Promise.all([
+  const todayStr = localDay();
+  const [d, photographers, videos, videoTypeRows] = await Promise.all([
     getDashboard(),
     prisma.photographer.findMany({ select: { id: true, name: true } }),
+    prisma.videoPost.findMany({ where: { day: todayStr }, orderBy: { createdAt: "asc" } }),
+    prisma.videoPost.findMany({ select: { type: true }, distinct: ["type"] }),
   ]);
+  const videosToday = videos.map((v) => ({ id: v.id, type: v.type }));
+  const usedVideoTypes = Array.from(new Set(videoTypeRows.map((v) => v.type)));
   const today = d.today;
 
   function daysAgo(date: Date | null) {
@@ -64,6 +71,9 @@ export default async function DashboardPage() {
       <div className="space-y-5 p-6">
         {/* Transferts de cartes SD en cours (PhotoDump Pro) */}
         <UploadSessions />
+
+        {/* Compteur de vidéos postées (déplacé depuis l'ancienne page Contenu) */}
+        <VideoCounter videos={videosToday} usedTypes={usedVideoTypes} />
 
         {/* KPI row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
