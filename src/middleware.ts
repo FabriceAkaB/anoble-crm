@@ -19,6 +19,21 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // API PhotoDump Pro : clé requise pour tout SAUF la lecture des sessions
+  // (GET /api/pipeline/sessions alimente l'affichage des portails — données non sensibles).
+  if (pathname.startsWith("/api/pipeline/") && request.method !== "OPTIONS") {
+    const isPublicRead = request.method === "GET" && pathname === "/api/pipeline/sessions";
+    if (!isPublicRead) {
+      const expected = process.env.PIPELINE_API_KEY;
+      if (!expected || request.headers.get("x-anoble-key") !== expected) {
+        return new NextResponse(JSON.stringify({ ok: false, error: "clé invalide" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+  }
+
   // Tout le CRM admin exige la session ; les portails et APIs à clé restent ouverts.
   if (!isPublicPath(pathname)) {
     const ok = await isValidSession(request.cookies.get(SESSION_COOKIE)?.value);

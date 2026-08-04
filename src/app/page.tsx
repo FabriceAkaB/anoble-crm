@@ -7,6 +7,7 @@ import { Sparkline } from "@/components/Sparkline";
 import { RevenueKpi } from "@/components/RevenueKpi";
 import { NewMatchButton } from "@/components/NewMatchButton";
 import { DailySnapshot } from "@/components/DailySnapshot";
+import { UploadSessions } from "@/components/UploadSessions";
 import {
   DollarSign, ShoppingCart, TrendingUp, Truck, Activity, ArrowRight, ArrowUpRight,
   CalendarDays, MessageCircle, AtSign, Send, Package, Scissors, Image as ImageIcon,
@@ -61,6 +62,9 @@ export default async function DashboardPage() {
       </div>
 
       <div className="space-y-5 p-6">
+        {/* Transferts de cartes SD en cours (PhotoDump Pro) */}
+        <UploadSessions />
+
         {/* KPI row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <RevenueKpi revenue={d.revenue} series={d.revenueSeries} weekSeries={d.revenueWeekSeries} yearSeries={d.revenueYearSeries} />

@@ -79,6 +79,7 @@ model Match {
   orders   Order[]
   tasks    Task[]
   posts    ContentPost[]
+  uploads  UploadSession[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -255,6 +256,28 @@ model VideoPost {
   createdAt DateTime @default(now())
 
   @@index([day])
+}
+
+// Transfert / upload d'une carte SD en cours (alimenté par PhotoDump Pro).
+// Remplace les fichiers /tmp/anoble_pipeline : visible à distance par les trieurs.
+model UploadSession {
+  id             String    @id @default(cuid())
+  matchId        String?
+  match          Match?    @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  matchName      String // nom saisi/choisi dans PhotoDump (gardé même si le match est supprimé)
+  photographer   String? // qui fait le transfert
+  stage          String    @default("copy") // copy | video | upload | lightroom | done | error
+  progress       Float     @default(0) // 0..1 pour l'étape en cours
+  filesDone      Int       @default(0)
+  filesTotal     Int       @default(0)
+  message        String?
+  driveLink      String?
+  startedAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  finishedAt     DateTime?
+
+  @@index([updatedAt])
+  @@index([matchId])
 }
 
 // Faits manuels du jour (qui a filmé) — 1 ligne par jour

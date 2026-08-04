@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { PhotoSorterPortal, type PortalMatchRow } from "@/components/PhotoSorterPortal";
+import { UploadSessions } from "@/components/UploadSessions";
 import { prisma } from "@/lib/db";
 import { Scissors } from "lucide-react";
 
@@ -64,6 +65,11 @@ export default async function SorterPortalPage({ params }: { params: Promise<{ t
             <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Match{rows.length > 1 ? "s" : ""}</p>
           </div>
         </header>
+
+        {/* Transferts en cours — le trieur voit en direct où en sont les photos */}
+        <div className="mb-5">
+          <UploadSessions />
+        </div>
 
         <PhotoSorterPortal token={token} matches={rows} />
       </div>
